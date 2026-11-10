@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>친구야, 내 마음을 들어줘!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f6ea;color:#243a2c;font:18px/1.55 system-ui,sans-serif}main{max-width:660px;margin:auto;padding:28px 16px}header{margin-bottom:20px}small{font-weight:800;color:#386043}h1{font-size:clamp(27px,6vw,42px);line-height:1.2;margin:7px 0}p{margin:8px 0}section{background:#fffdf7;border:1px solid #d9e6d4;border-radius:24px;padding:clamp(17px,5vw,33px);box-shadow:0 8px 22px #294b2410}.scene{display:grid;place-items:center;background:#e4efd9;border-radius:18px;min-height:110px;font-size:64px}h2{font-size:clamp(21px,4vw,28px);margin:13px 0 5px}button{width:100%;text-align:left;font:inherit;font-weight:750;padding:12px 14px;margin-top:8px;color:#243a2c;background:#fff;border:2px solid #adc7a7;border-radius:12px;cursor:pointer}button:hover{background:#eef6e9}button:focus-visible{outline:3px solid #624eb1;outline-offset:3px}.next{background:#28563a;color:white;text-align:center;border-color:#28563a}.next:hover{background:#193e27}#feedback:not(:empty){background:#fff0c8;padding:12px;border-radius:12px;margin-top:14px}footer{margin-top:16px;font-size:15px}
+</style>
+</head>
+<body><main>
+<header><small>나무반 마음놀이 · 교사와 함께</small><h1>친구야, 내 마음을 들어줘!</h1><p>어떤 마음인지 골라 보고, 친구에게 하고 싶은 말을 해 봐요.</p></header>
+<section aria-labelledby="question">
+<p id="progress"></p><div class="scene" id="picture" aria-hidden="true"></div>
+<p id="story"></p><h2 id="question" tabindex="-1"></h2>
+<div id="choices"></div><p id="feedback" role="status"></p>
+</section><footer>선생님이 상황과 선택지를 읽어 주세요. 아이가 가리키거나 자기 말로 표현해도 좋아요.</footer>
+</main>
+<script>
+const rounds = [
+  { picture:'🧱', story:'내가 쓰던 블록을 친구가 가져갔어요.', say:'나도 쓰고 있어. 다 쓰면 줄게.', action:'말없이 블록을 잡아당겨요.', hint:'친구에게 내가 아직 쓰고 있다고 말해 볼까요?' },
+  { picture:'🚗', story:'내가 타고 싶은 자동차를 친구가 타고 있어요.', say:'나도 타고 싶어. 다음에 탈래.', action:'친구를 밀고 먼저 타요.', hint:'친구가 내 마음을 알 수 있게 타고 싶다고 말해 볼까요?' },
+  { picture:'🧸', story:'친구가 인형으로 놀고 있어요. 나도 같이 놀고 싶어요.', say:'나도 같이 놀아도 돼?', action:'친구 손에 있는 인형을 가져와요.', hint:'친구에게 같이 놀고 싶다고 물어볼까요?' }
+];
+const feelings = [
+  ['😢 속상해요','속상하구나.'],
+  ['😠 화가 나요','화가 났구나.'],
+  ['🙂 괜찮아요','괜찮다고 느꼈구나.']
+];
+const byId = id => document.getElementById(id);
+const question = byId('question');
+const choices = byId('choices');
+const feedback = byId('feedback');
+let index = 0;
+function button(label, onClick, primary = false) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = label;
+  if (primary) element.className = 'next';
+  element.addEventListener('click', onClick);
+  choices.append(element);
+}
+function showRound(moveFocus = true) {
+  const round = rounds[index];
+  byId('progress').textContent = '이야기 ' + (index + 1) + ' / ' + rounds.length;
+  byId('picture').textContent = round.picture;
+  byId('story').textContent = round.story;
+  question.textContent = '어떤 마음이 들어요?';
+  choices.replaceChildren();
+  feedback.textContent = '';
+  for (const [label, response] of feelings) {
+    button(label, () => showWords(round, response));
+  }
+  if (moveFocus) question.focus();
+}
+function showWords(round, response) {
+  question.textContent = '친구에게 어떻게 표현할까요?';
+  choices.replaceChildren();
+  feedback.textContent = response;
+  const say = () => button('“' + round.say + '”', () => {
+    choices.replaceChildren();
+    feedback.textContent = '친구에게 내 마음을 말해 봤어요. 우리도 한 번 따라 말해 볼까요? “' + round.say + '”';
+    button(index + 1 < rounds.length ? '다음 이야기' : '마치기', advance, true);
+    choices.firstElementChild.focus();
+  });
+  const act = () => button(round.action, () => {
+    feedback.textContent = round.hint;
+  });
+  if (index % 2 === 0) { say(); act(); }
+  else { act(); say(); }
+  question.focus();
+}
+function advance() {
+  index += 1;
+  if (index < rounds.length) {
+    showRound();
+    return;
+  }
+  byId('progress').textContent = '마음놀이 끝';
+  byId('picture').textContent = '💚';
+  byId('story').textContent = '';
+  question.textContent = '친구에게 내 마음을 말해 봤어요!';
+  feedback.textContent = '';
+  choices.replaceChildren();
+  button('다시 해 보기', () => { index = 0; showRound(); }, true);
+  question.focus();
+}
+showRound(false);
+</script>
+</body>
+</html>
